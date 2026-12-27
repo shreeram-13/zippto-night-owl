@@ -29,10 +29,10 @@ def show(index, effects, read, cards, money, chart, table, insight, data):
         field = e.index[LABELS.index(choice)]
         weekly["Monday"] = pd.to_datetime(weekly.week).dt.strftime("%d %b")
         pairs = weekly.pivot(index="week",columns="experiment_group",values=field)
-        chart(weekly.rename(columns={field:"Value","experiment_group":"Group"}),"Monday","Value","Group",True)
+        chart(weekly.rename(columns={field:choice,"experiment_group":"Group"}),"Monday",choice,"Group",True)
         pairs["Free − control"] = pairs.free_delivery-pairs.control
         table(pairs.reset_index().round(5))
-        st.caption("Each week includes the same assigned users. Weekly buyers can recur. The pattern alone cannot establish novelty.")
+        st.caption("Weekly AOV divides gross GMV by night deliveries. Conversion divides night buyers by all assigned users in that arm. Other per-user measures also include non-buyers. Weekly buyers can recur. The pattern alone cannot establish novelty.")
         st.subheader("Assignment checks")
         st.write("The assumed 50/50 split gave an exact two-sided p-value of 0.341. Every night fee matched assignment. The assignment mechanism is undocumented. Small baseline differences cannot prove randomisation.")
         st.caption("Pre-launch activity covers 3 Aug – 27 Sep. City shares are fractions. SMD divides the gap by the pooled standard deviation.")

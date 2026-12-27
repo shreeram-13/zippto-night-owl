@@ -19,6 +19,22 @@ def make_data():
     grid = pd.MultiIndex.from_product([sorted(d.city.unique()), pd.date_range(START, periods=8,
                                         freq="7D"), range(24)], names=keys)
     agg = d.groupby(keys)[fields].sum().reindex(grid, fill_value=0).reset_index()
+    arms = ["control", "free_delivery"]
+    assignments = pd.read_csv(RAW/"experiment_assignment.csv",usecols=["customer_id","experiment_group"])
+    linked = d.merge(assignments,on="customer_id",validate="many_to_one",how="left")
+    assert linked.experiment_group.isin(arms).all() and len(assignments)==42000
+    dims = keys+["experiment_group"]
+    groups = linked.groupby(dims)
+    minimum = groups.customer_id.nunique().min()
+    print("Minimum customers in a populated cell", minimum)
+    assert minimum >= 5
+    full = pd.MultiIndex.from_product([*grid.levels,arms],names=dims)
+    split = groups[fields].sum().reindex(full,fill_value=0).reset_index()
+    assert len(split)==1536 and len(ledger)==896
+    pd.testing.assert_frame_equal(split.groupby(keys)[fields].sum(),agg.set_index(keys),
+                                  check_dtype=False,atol=1e-6,rtol=0)
+    assert split.query("hour < 4").groupby("experiment_group").orders.sum().tolist()==[13589,15754]
+    assert ledger.groupby("city").size().eq(224).all()
     empty = ledger.groupby(keys[:2], as_index=False).empty_cost.sum()
     assert len(agg) == 768 and len(empty) == 32 and agg.orders.sum() == 173726
     assert agg.orders.between(1, 1).sum() == 0
@@ -37,7 +53,8 @@ def make_data():
     assert audit["raw"]-audit["duplicates"]-audit["tests"] == sum(
         audit[k] for k in ["delivered","cancelled","refunds"])
     assert audit["tests"]+audit["overlap"] == raw.is_test.sum()
-    files = {"operations.csv":agg.to_csv(index=False), "empty.csv":empty.to_csv(index=False),
+    files = {"operations_arm.csv":split.to_csv(index=False),
+             "operations.csv":agg.to_csv(index=False), "empty.csv":empty.to_csv(index=False),
              "audit.json":json.dumps(audit, indent=2)}
     # Numeric experiment summaries with a small set of allowed dimension values.
     for name, count in [("balance",7),("groups",2),("effects",7),("weekly",16)]:

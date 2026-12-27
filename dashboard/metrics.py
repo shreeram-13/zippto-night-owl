@@ -7,12 +7,14 @@ HOURS = {"All hours":list(range(24)), "Night · 00–03":list(range(4)),
          "Day · 04–23":list(range(4,24)), **{f"{h:02}:00":[h] for h in range(24)}}
 
 
-def select(grid, ledger, cities, weeks, hours):
+def select(grid, ledger, cities, weeks, hours, arm="All"):
+    if arm != "All":
+        grid = grid[grid.experiment_group.eq(arm)]
     rows = grid[grid.city.isin(cities) & grid.week.isin(weeks) & grid.hour.isin(hours)].copy()
     extra = ledger[ledger.city.isin(cities) & ledger.week.isin(weeks) & ledger.empty_cost.gt(0)].copy()
     outside = extra.empty_cost.sum()
     rows["empty_cost"] = 0.
-    if set(range(4)).issubset(hours) and len(extra):
+    if arm=="All" and set(range(4)).issubset(hours) and len(extra):
         # A separate row avoids attributing a night without orders to an invented hour.
         extra["hour"] = -1
         extra["margin"] = extra["adjusted_margin"] = -extra.empty_cost

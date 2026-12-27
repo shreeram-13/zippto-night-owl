@@ -1,5 +1,7 @@
 # Zippto Night Owl
 
+[Final report](reports/final_report.md) | [Bonus findings](reports/bonus_findings.md)
+
 Explore late-night delivery economics across four cities for 28 September–22 November 2026. The interactive dashboard compares order volume, service, refunds, contribution and the free-delivery experiment. All times are IST.
 
 ## Run the dashboard
@@ -11,16 +13,17 @@ python -m pip install -r dashboard/requirements.txt
 python -m streamlit run dashboard/app.py
 ```
 
-Open the local URL printed by Streamlit. No credentials or private source files are required. Only the dashboard directory is needed for the app. Keep its data directory alongside the Python files. The root requirements are for analysis. For deployment use the dashboard requirements. Hosting and public access have not been verified.
+Open the local URL printed by Streamlit. No credentials or private source files are required. Keep the repository structure for the theme and downloadable bonus report. Keep its data directory alongside the Python files. The root requirements are for analysis. For deployment use the dashboard requirements. Hosting and public access have not been verified.
 
-Open the sidebar using the upper-left arrow on a narrow screen. Select a section or use arrow keys while the section selector has focus. The first three sections share city, week, hour and refund controls. Use **Reset filters** to restore all cities, dates, hours and the supplied cost-sheet formula. Tables can scroll horizontally.
+Open the sidebar using the upper-left arrow on a narrow screen. Select a section or use arrow keys while the section selector has focus. The first three sections share city, week, hour, assignment and refund controls. Use **Reset filters** to restore all cities, dates, hours and the supplied cost-sheet formula. Tables can scroll horizontally.
 
 - **Executive Overview** compares day and night. Night includes 00:00 through 03:59 IST. Night share uses the current selection as denominator.
 - **Demand Analytics** includes hourly and weekly detail tables. Repeat buying is fixed to the full eight weeks because buyers can recur across weeks.
 - **Profitability Explorer** ranks cities by total and per-delivery contribution. Select a city, then a Monday, then an hour. The refund option reverses 22% of linked refunds. Fixed costs keep their original allocations. An empty night has no specific delivery hour.
 - **Experiment Lab** retains every assigned customer, including non-buyers. Weekly gaps compare free delivery with control. Individual outcomes are never exported.
 - **Data Quality** covers all 16 weeks. Expand a question to read the answer and executed SQL. SQL column names describe the schema and contain no individual ID values.
-- **Business Recommendations** distinguishes fee evidence from decisions about opening hours. The last three sections ignore operational filters.
+- **Business Recommendations** distinguishes fee evidence from decisions about opening hours. Download the bonus report here.
+- **Customer Habits** compares daytime activity in two eight-week periods. **Night Forecast** predicts four network weeks. **Ask the Data** accepts supported questions in plain language. These pages ignore sidebar filters. Experiment Lab highlights an assignment while retaining full-study comparisons. The simulator in Profitability Explorer uses independent city and refund controls.
 
 ## Rebuild locally with the supplied v1.1 inputs
 
@@ -33,9 +36,11 @@ python analysis/economics.py
 python analysis/business_answers.py
 python analysis/experiment.py
 python analysis/build_dashboard_data.py
+python analysis/customer_habits.py
+python analysis/forecast.py
 ```
 
-The [builder](analysis/build_dashboard_data.py) reuses the M2 order calculations. It saves 768 additive city-week-hour rows and 32 city-week empty-cost rows, audit counts, M3 question text with SQL and four M4 summary files. The app sums numerators and denominators before dividing. A dash indicates a zero denominator. The builder checks the release against city-hour economics and screens for individual identifiers and local paths. Narrative conclusions and audit explanations are reviewed for v1.1. Recheck them before changing the dataset.
+The [builder](analysis/build_dashboard_data.py) reuses the M2 order calculations. It saves 768 additive city-week-hour rows and 32 city-week empty-cost rows, audit counts, M3 question text with SQL and four M4 summary files. The assignment split adds 1,536 rows, preserving existing cost allocations. Both groups reconcile to each original cell. The two bonus scripts export four additional dashboard summaries. The app sums numerators and denominators before dividing. A dash indicates a zero denominator. The builder checks the release against city-hour economics and screens for individual identifiers and local paths. Narrative conclusions and audit explanations are reviewed for v1.1. Recheck them before changing the dataset.
 
 ## Validate
 
@@ -45,12 +50,12 @@ Install the dashboard dependencies and run
 python -m unittest discover -s tests -v
 ```
 
-With local M1 inputs, all five tests passed. In a clean copy with dashboard and tests only, four passed and the direct Parquet comparison skipped as designed. The release checks include all six pages, city and time filters, reset, both refund scenarios, zero activity, a synthetic empty store-night, experiment scope and embedded SQL. Rebuilding reproduced the eight assets byte for byte.
+The tests cover nine views, all seven weekly outcomes, combined filters, original SQL and answers, cohorts, forecast cutoffs, natural language queries and break-even. Only the direct M1 slice check skips without private data. Run from the repository root with the reports present.
 
 For the final browser check, the clean copy ran with
 
 ```shell
-python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8593 --server.headless true --browser.gatherUsageStats false
+python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8597 --server.headless true --browser.gatherUsageStats false
 ```
 
 Local preview required no login. Checked keyboard navigation and overview layouts at 1280 × 850 and 390 × 844. Tested with Python 3.13.5, Streamlit 1.45.1, Pandas 2.2.3 and Altair 5.5.0. Streamlit can emit an Altair theme deprecation warning during tests. The charts rendered successfully.
