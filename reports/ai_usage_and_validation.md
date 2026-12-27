@@ -49,3 +49,10 @@ Run commands from the project root with assertions enabled. Follow the [README](
 M7 compared the saved audit, SQL results, economics, experiment estimates and memo. It did not rerun the full build or browser inspection. Streamlit emitted nonblocking test-context and Altair theme warnings. Reproducing a result checks implementation consistency. It cannot validate business judgment, establish random assignment or guarantee future profit.
 
 **Before release**, the owner should review the refund convention, experiment limitations, proposed tests and AI disclosure. Confirm which data may be shared, especially the store-level ledger. Public repository access, anonymous dashboard access, report links and submission remain unverified.
+
+
+## Release 002 local candidate
+
+Codex implemented the [additional analysis](bonus_findings.md), question matching, simulator, filters, interface, reports and [regression tests](../tests/test_bonus.py). The same agent wrote the cross-checks. The cohort SQL separately checks grouped counts and means. The forecast tests vary later observations and check the earlier results, held-out totals and errors. The assignment builder checks every original cell and requires at least five distinct customers per populated split. The minimum observed was ten. This check alone cannot establish permission or guarantee anonymity.
+
+The first interface regression selected the new cohort radio instead of the navigation menu. A named navigation key corrected the test. The local suite passed all 14 tests, including one private slice. The original memo arithmetic passed again. Earlier M7 counts above refer to the previous edition. The question tool uses predefined calculations and requires no model service. The participant still needs to review data rights, the decision and the uncertainty assumptions before publication.

@@ -20,7 +20,7 @@ class Dashboard(unittest.TestCase):
     def test_release(self):
         self.assertEqual(len(GRID.drop_duplicates(["city","week","hour"])),768)
         self.assertEqual(len(LEDGER),32)
-        self.assertEqual(len(list(DATA.iterdir())),8)
+        self.assertEqual(len(list(DATA.iterdir())),13)
         for path in DATA.iterdir():
             self.assertNotRegex(path.read_text(encoding="utf8"),
                 r"(?i)\b(?:C\d{6}|O\d{7}|S[A-Z]{3}\d{2}|R\d{3})\b|[A-Z]:[\\/]|/Users/|password|api_key|secret|token")
@@ -77,10 +77,10 @@ class Dashboard(unittest.TestCase):
             self.assertFalse(app.exception)
             return "".join(x.proto.body for x in app.get("html"))
         self.assertIn("173,726",html())
-        pages = app.radio[0].options
-        self.assertEqual(len(pages),6)
+        pages = app.radio(key='page').options
+        self.assertEqual(len(pages),9)
         for page in pages:
-            app.radio[0].set_value(page).run()
+            app.radio(key='page').set_value(page).run()
             self.assertFalse(app.exception)
             self.assertEqual(app.title[0].value,page)
             if page=="Experiment Lab":
@@ -89,7 +89,7 @@ class Dashboard(unittest.TestCase):
                 self.assertEqual(len(app.dataframe[1].value),8)
             if page=="Data Quality":
                 self.assertEqual(len(app.code),13)
-        app.radio[0].set_value(pages[0]).run()
+        app.radio(key='page').set_value(pages[0]).run()
         app.multiselect[0].set_value([]).run()
         self.assertTrue(app.warning)
         app.button[0].click().run()
@@ -102,7 +102,7 @@ class Dashboard(unittest.TestCase):
         self.assertIn("—",html())
         app.multiselect[0].set_value(["Mumbai"]).run()
         app.selectbox(key="week").select(WEEKS[0]).run()
-        app.radio[0].set_value("Experiment Lab").run()
+        app.radio(key='page').set_value("Experiment Lab").run()
         self.assertIn("+14.85%",html())
         self.assertIn("−₹12.48",html())
         app.button[0].click().run()
