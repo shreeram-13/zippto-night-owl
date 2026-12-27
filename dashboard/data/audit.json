@@ -1,0 +1,10 @@
+{
+  "raw": 340249,
+  "duplicates": 3702,
+  "tests": 900,
+  "overlap": 17,
+  "delivered": 316981,
+  "cancelled": 8661,
+  "refunds": 10005,
+  "utc": 102224
+}

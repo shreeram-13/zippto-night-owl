@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+.deps/
+data/raw/
+data/cleaned/
+
+/reports/economics_store_nights.csv
+.env
+.streamlit/secrets.toml
